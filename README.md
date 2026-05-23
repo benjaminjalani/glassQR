@@ -1,2 +1,9 @@
-# glassQR
-GlassQR is a lightweight, client-side application designed to generate customizable QR codes instantly. It encodes target URLs or structured custom text into production-ready graphics completely inside your browser window.
+# GlassQR
+
+A sleek, lightweight web application for creating and downloading custom QR codes instantly.
+
+## Features
+* **Link & Text Support:** Seamlessly encode URLs or clean plaintext.
+* **Design Matrices:** Switch dynamically between square, rounded, or circular dot grids.
+* **Theme Support:** Dark and Light display modes.
+* **Instant Export:** One-click instant file download natively optimized for web hosting.

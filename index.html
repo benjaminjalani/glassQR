@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlassQR</title>
+    <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-input: #f1f5f9;
+            --bg-active-tab: #ffffff;
+            --text-active-tab: #0f172a;
+            --bg-btn: #0f172a;
+            --text-btn: #ffffff;
+            --bg-btn-hover: #1e293b;
+            --bg-download: #f1f5f9;
+            --text-download: #0f172a;
+            --bg-download-hover: #e2e8f0;
+            --footer-links: #2563eb;
+        }
+
+        .dark-theme {
+            --bg-body: #020617;
+            --bg-card: #0f172a;
+            --border-color: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --bg-input: #020617;
+            --bg-active-tab: #1e293b;
+            --text-active-tab: #ffffff;
+            --bg-btn: #f8fafc;
+            --text-btn: #020617;
+            --bg-btn-hover: #ffffff;
+            --bg-download: #1e293b;
+            --text-download: #f8fafc;
+            --bg-download-hover: #334155;
+            --footer-links: #60a5fa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        header {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+        
+        #theme-btn {
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        main {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            padding: 32px;
+            margin-top: 24px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-card);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+        .field-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            margin-top: 16px;
+        }
+        .field-label:first-child {
+            margin-top: 0;
+        }
+
+        .switcher-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            background-color: var(--bg-input);
+            padding: 4px;
+            border-radius: 12px;
+            width: 100%;
+        }
+        .switcher-grid.content-tabs {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-bottom: 24px;
+        }
+        .segmented-btn {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 4px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            color: var(--text-muted);
+            text-align: center;
+            white-space: nowrap;
+        }
+        .segmented-btn input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .segmented-btn.active {
+            background-color: var(--bg-active-tab);
+            color: var(--text-active-tab);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        .input-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        input[type="text"] {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 14px;
+            outline: none;
+            color: var(--text-main);
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 8px;
+        }
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 6px;
+            height: 44px;
+            gap: 8px;
+            width: 100%;
+        }
+        input[type="color"] {
+            width: 28px;
+            height: 100%;
+            border: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+        .hex-label {
+            font-size: 11px;
+            font-family: monospace;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        #gen-btn {
+            width: 100%;
+            margin-top: 32px;
+            background-color: var(--bg-btn);
+            color: var(--text-btn);
+            border: none;
+            font-weight: 700;
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+        }
+
+        #result-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 24px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 24px;
+            width: 100%;
+        }
+        
+        .qr-output-wrapper {
+            width: 232px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        #qrcode {
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        
+        #qrcode img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+        
+        #dl-btn {
+            display: block;
+            width: 100%;
+            background-color: var(--bg-download);
+            color: var(--text-download);
+            border: 1px solid var(--border-color);
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            text-align: center;
+            text-decoration: none;
+        }
+        #dl-btn:hover {
+            background-color: var(--bg-download-hover);
+        }
+
+        footer {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 56px;
+            padding-bottom: 48px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 32px;
+        }
+        .footer-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .footer-section h2 {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+        .footer-section p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .footer-section ul li {
+            margin-bottom: 6px;
+        }
+        .footer-section ul li a {
+            font-size: 13px;
+            color: var(--footer-links);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .footer-section ul li a:hover {
+            text-decoration: underline;
+        }
+        .footer-bottom {
+            margin-top: 16px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .author-tag {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align:center;
+        }
+        .copyright {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align:center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <span class="logo">GlassQR</span>
+        <button id="theme-btn">Dark Mode</button>
+    </header>
+
+    <main>
+        <div>
+            <label class="field-label">Content Type</label>
+            <div class="switcher-grid content-tabs">
+                <label id="label-mode-url" class="segmented-btn active">
+                    <input type="radio" name="mode" value="url" checked onchange="toggleInputs('url')"> Link / URL
+                </label>
+                <label id="label-mode-text" class="segmented-btn">
+                    <input type="radio" name="mode" value="text" onchange="toggleInputs('text')"> Custom Text
+                </label>
+            </div>
+        </div>
+
+        <div id="url-group" class="input-stack">
+            <input type="text" id="url-input" placeholder="https://example.com">
+        </div>
+
+        <div id="text-group" class="input-stack hidden">
+            <input type="text" id="text-main" placeholder="Primary message (Required)">
+            <input type="text" id="text-extra" placeholder="Additional info (Optional)">
+        </div>
+        <br>
+        <div>
+            <label class="field-label">QR Dot Design Layout</label>
+            <div class="switcher-grid">
+                <label id="label-style-square" class="segmented-btn active">
+                    <input type="radio" name="style" value="square" checked onchange="toggleStyleTabs('square')"> Square
+                </label>
+                <label id="label-style-dots" class="segmented-btn">
+                    <input type="radio" name="style" value="dots" onchange="toggleStyleTabs('dots')"> Rounded
+                </label>
+                <label id="label-style-circle" class="segmented-btn">
+                    <input type="radio" name="style" value="circle" onchange="toggleStyleTabs('circle')"> Circle
+                </label>
+            </div>
+        </div>
+        <br>
+        <div class="config-grid">
+            <div>
+                <label class="field-label">Foreground Color</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="qr-color" value="#0f172a">
+                    <span id="color-hex" class="hex-label">#0f172a</span>
+                </div>
+            </div>
+
+            <div>
+                <label class="field-label">Background Color</label>
+                <div class="color-picker-wrapper">
+                    <input type="color" id="bg-color" value="#ffffff">
+                    <span id="bg-color-hex" class="hex-label">#ffffff</span>
+                </div>
+            </div>
+        </div>
+
+        <button id="gen-btn">Generate QR Code</button>
+
+        <div id="result-area" class="hidden">
+            <div class="qr-output-wrapper">
+                <div id="qrcode"></div>
+                <a id="dl-btn" href="#" download="qr-code.png">Download Image</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-section">
+                <h2>About GlassQR</h2>
+                <p>GlassQR is a lightweight, Application designed to generate customizable QR codes instantly. It encodes target URLs or structured custom text into production-ready graphics completely inside your browser window.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h2>Engine Features</h2>
+                <p>Features real-time hexadecimal color-picking maps, light/dark interface controls, and multiple layout variations including default Square matrices, Rounded blocks, and fine-grain Circular dot rendering pipelines.</p>
+            </div>
+
+            <div class="footer-section">
+                <h2>Navigation Links</h2>
+                <ul>
+                    <li><a href="https://github.com/benjaminjalany/glassQR">View Source on GitHub</a></li>
+                    <li><a href="www.benjaminjalani.in">Visit Devoloper</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p class="author-tag">Developed by Benjamin J</p>
+            <p class="copyright">&copy; 2026 GlassQR. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const genBtn = document.getElementById('gen-btn');
+        const resultArea = document.getElementById('result-area');
+        const qrcodeContainer = document.getElementById('qrcode');
+        const colorInput = document.getElementById('qr-color');
+        const colorHex = document.getElementById('color-hex');
+        const bgColorInput = document.getElementById('bg-color');
+        const bgColorHex = document.getElementById('bg-color-hex');
+        const themeBtn = document.getElementById('theme-btn');
+        const dlBtn = document.getElementById('dl-btn');
+
+        let isDark = false;
+
+        function toggleInputs(mode) {
+            const urlGroup = document.getElementById('url-group');
+            const textGroup = document.getElementById('text-group');
+            document.getElementById('label-mode-url').classList.toggle('active', mode === 'url');
+            document.getElementById('label-mode-text').classList.toggle('active', mode === 'text');
+            
+            if (mode === 'url') {
+                urlGroup.classList.remove('hidden');
+                textGroup.classList.add('hidden');
+            } else {
+                urlGroup.classList.add('hidden');
+                textGroup.classList.remove('hidden');
+            }
+        }
+
+        function toggleStyleTabs(styleValue) {
+            document.getElementById('label-style-square').classList.toggle('active', styleValue === 'square');
+            document.getElementById('label-style-dots').classList.toggle('active', styleValue === 'dots');
+            document.getElementById('label-style-circle').classList.toggle('active', styleValue === 'circle');
+        }
+
+        colorInput.addEventListener('input', (e) => { colorHex.textContent = e.target.value; });
+        bgColorInput.addEventListener('input', (e) => { bgColorHex.textContent = e.target.value; });
+
+        genBtn.addEventListener('click', () => {
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            const dotStyle = document.querySelector('input[name="style"]:checked').value;
+            let finalData = "";
+            
+            if (mode === 'url') {
+                finalData = document.getElementById('url-input').value;
+            } else {
+                const p1 = document.getElementById('text-main').value;
+                const p2 = document.getElementById('text-extra').value;
+                finalData = p2 ? `${p1}\n${p2}` : p1;
+            }
+
+            if (!finalData.trim()) {
+                alert("Please complete the required input fields.");
+                return;
+            }
+
+            let mappedDotType = 'square';
+            let mappedCornersType = 'square';
+            
+            if (dotStyle === 'dots') {
+                mappedDotType = 'dots';
+                mappedCornersType = 'extra-rounded';
+            } else if (dotStyle === 'circle') {
+                mappedDotType = 'rounded';
+                mappedCornersType = 'dot';
+            }
+
+            const chosenBg = bgColorInput.value;
+            qrcodeContainer.style.backgroundColor = chosenBg;
+
+            const qrCodeInstance = new QRCodeStyling({
+                width: 400,
+                height: 400,
+                data: finalData,
+                dotsOptions: { color: colorInput.value, type: mappedDotType },
+                backgroundOptions: { color: chosenBg },
+                cornersSquareOptions: { type: mappedCornersType, color: colorInput.value },
+                cornersDotOptions: { type: dotStyle === 'circle' ? 'dot' : 'square', color: colorInput.value }
+            });
+
+            qrcodeContainer.innerHTML = ""; 
+            
+            const hiddenDiv = document.createElement('div');
+            qrCodeInstance.append(hiddenDiv);
+
+            setTimeout(() => {
+                const canvas = hiddenDiv.querySelector('canvas');
+                if (canvas) {
+                    const imgDataUrl = canvas.toDataURL('image/png');
+                    
+                    const img = document.createElement('img');
+                    img.src = imgDataUrl;
+                    qrcodeContainer.innerHTML = "";
+                    qrcodeContainer.appendChild(img);
+                    
+                    dlBtn.href = imgDataUrl;
+                }
+                resultArea.classList.remove('hidden');
+            }, 100);
+        });
+
+        themeBtn.addEventListener('click', () => {
+            isDark = !isDark;
+            document.body.classList.toggle('dark-theme', isDark);
+            themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+        });
+    </script>
+</body>
+</html>

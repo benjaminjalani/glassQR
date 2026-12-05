@@ -4,355 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GlassQR</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Crect x='6' y='6' width='8' height='8' rx='1.5' fill='%23f8fafc'/%3E%3Crect x='18' y='6' width='8' height='8' rx='1.5' fill='%23f8fafc'/%3E%3Crect x='6' y='18' width='8' height='8' rx='1.5' fill='%23f8fafc'/%3E%3Crect x='18' y='18' width='4' height='4' fill='%23f8fafc'/%3E%3Crect x='22' y='22' width='4' height='4' fill='%23f8fafc'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/style.css">
     <script type="text/javascript" src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
-    
-    <style>
-        :root {
-            --bg-body: #f8fafc;
-            --bg-card: #ffffff;
-            --border-color: #e2e8f0;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --bg-input: #f1f5f9;
-            --bg-active-tab: #ffffff;
-            --text-active-tab: #0f172a;
-            --bg-btn: #0f172a;
-            --text-btn: #ffffff;
-            --bg-btn-hover: #1e293b;
-            --bg-download: #f1f5f9;
-            --text-download: #0f172a;
-            --bg-download-hover: #e2e8f0;
-            --footer-links: #2563eb;
-        }
-
-        .dark-theme {
-            --bg-body: #020617;
-            --bg-card: #0f172a;
-            --border-color: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --bg-input: #020617;
-            --bg-active-tab: #1e293b;
-            --text-active-tab: #ffffff;
-            --bg-btn: #f8fafc;
-            --text-btn: #020617;
-            --bg-btn-hover: #ffffff;
-            --bg-download: #1e293b;
-            --text-download: #f8fafc;
-            --bg-download-hover: #334155;
-            --footer-links: #60a5fa;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            min-height: 100vh;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 24px;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-        header {
-            width: 100%;
-            max-width: 500px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 16px;
-        }
-        .logo {
-            font-size: 20px;
-            font-weight: 900;
-            letter-spacing: -0.5px;
-        }
-        
-        #theme-btn {
-            padding: 8px 16px;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-card);
-            color: var(--text-main);
-            border-radius: 12px;
-            cursor: pointer;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-        }
-
-        main {
-            width: 100%;
-            max-width: 500px;
-            border-radius: 20px;
-            padding: 32px;
-            margin-top: 24px;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-card);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
-        }
-        .field-label {
-            display: block;
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            margin-top: 16px;
-        }
-        .field-label:first-child {
-            margin-top: 0;
-        }
-
-        .switcher-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 6px;
-            background-color: var(--bg-input);
-            padding: 4px;
-            border-radius: 12px;
-            width: 100%;
-        }
-        .switcher-grid.content-tabs {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            margin-bottom: 24px;
-        }
-        .segmented-btn {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 10px 4px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-            color: var(--text-muted);
-            text-align: center;
-            white-space: nowrap;
-        }
-        .segmented-btn input[type="radio"] {
-            position: absolute;
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        .segmented-btn.active {
-            background-color: var(--bg-active-tab);
-            color: var(--text-active-tab);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-        }
-
-        .hidden {
-            display: none !important;
-        }
-        .input-stack {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-        input[type="text"] {
-            width: 100%;
-            background-color: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 14px;
-            font-size: 14px;
-            outline: none;
-            color: var(--text-main);
-        }
-
-        .config-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
-            margin-top: 8px;
-        }
-        .color-picker-wrapper {
-            display: flex;
-            align-items: center;
-            background-color: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 6px;
-            height: 44px;
-            gap: 8px;
-            width: 100%;
-        }
-        input[type="color"] {
-            width: 28px;
-            height: 100%;
-            border: 0;
-            background: transparent;
-            cursor: pointer;
-        }
-        .hex-label {
-            font-size: 11px;
-            font-family: monospace;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-
-        #gen-btn {
-            width: 100%;
-            margin-top: 32px;
-            background-color: var(--bg-btn);
-            color: var(--text-btn);
-            border: none;
-            font-weight: 700;
-            padding: 14px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-size: 14px;
-            letter-spacing: 0.5px;
-        }
-
-        #result-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: 24px;
-            border-top: 1px solid var(--border-color);
-            padding-top: 24px;
-            width: 100%;
-        }
-        
-        .qr-output-wrapper {
-            width: 100%;
-            max-width: 232px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 16px;
-        }
-
-        #qrcode {
-            padding: 16px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            width: 100%;
-            min-height: 232px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-        }
-
-        .qr-status {
-            font-size: 13px;
-            color: var(--text-muted);
-            line-height: 1.4;
-            padding: 8px;
-        }
-
-        .qr-status.is-error {
-            color: #dc2626;
-        }
-
-        .dark-theme .qr-status.is-error {
-            color: #f87171;
-        }
-        
-        #qrcode img {
-            display: block;
-            width: 100%;
-            height: auto;
-            border-radius: 4px;
-        }
-        
-        #dl-btn {
-            display: block;
-            width: 100%;
-            background-color: var(--bg-download);
-            color: var(--text-download);
-            border: 1px solid var(--border-color);
-            font-weight: 700;
-            padding: 12px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-size: 13px;
-            letter-spacing: 0.5px;
-            text-align: center;
-            text-decoration: none;
-        }
-        #dl-btn:hover:not(.disabled) {
-            background-color: var(--bg-download-hover);
-        }
-        #dl-btn.disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        footer {
-            width: 100%;
-            max-width: 500px;
-            margin-top: 56px;
-            padding-bottom: 48px;
-            border-top: 1px solid var(--border-color);
-            padding-top: 32px;
-        }
-        .footer-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-        .footer-section h2 {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-main);
-            margin-bottom: 8px;
-        }
-        .footer-section p {
-            font-size: 13px;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-        .footer-section ul {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-        .footer-section ul li {
-            margin-bottom: 6px;
-        }
-        .footer-section ul li a {
-            font-size: 13px;
-            color: var(--footer-links);
-            text-decoration: none;
-            font-weight: 500;
-        }
-        .footer-section ul li a:hover {
-            text-decoration: underline;
-        }
-        .footer-bottom {
-            margin-top: 16px;
-            border-top: 1px solid var(--border-color);
-            padding-top: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .author-tag {
-            font-size: 11px;
-            color: var(--text-muted);
-            font-weight: 600;
-            text-align:center;
-        }
-        .copyright {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-align:center;
-        }
-    </style>
+    <script src="js/script.js" defer></script>
 </head>
 <body>
 
@@ -366,41 +21,41 @@
             <label class="field-label">Content Type</label>
             <div class="switcher-grid content-tabs">
                 <label id="label-mode-url" class="segmented-btn active">
-                    <input type="radio" name="mode" value="url" checked onchange="toggleInputs('url')"> Link / URL
+                    <input type="radio" name="mode" value="url" checked> Link / URL
                 </label>
                 <label id="label-mode-text" class="segmented-btn">
-                    <input type="radio" name="mode" value="text" onchange="toggleInputs('text')"> Custom Text
+                    <input type="radio" name="mode" value="text"> Custom Text
                 </label>
             </div>
         </div>
 
         <div id="url-group" class="input-stack">
-            <input type="text" id="url-input" placeholder="https://example.com">
+            <input type="text" id="url-input" placeholder="https://example.com" aria-label="Target URL">
         </div>
 
         <div id="text-group" class="input-stack hidden">
-            <input type="text" id="text-main" placeholder="Primary message (Required)">
-            <input type="text" id="text-extra" placeholder="Additional info (Optional)">
+            <input type="text" id="text-main" placeholder="Primary message (Required)" aria-label="Primary message">
+            <input type="text" id="text-extra" placeholder="Additional info (Optional)" aria-label="Additional info">
         </div>
         <br>
         <div>
             <label class="field-label">QR Dot Design Layout</label>
             <div class="switcher-grid">
                 <label id="label-style-square" class="segmented-btn active">
-                    <input type="radio" name="style" value="square" checked onchange="toggleStyleTabs('square')"> Square
+                    <input type="radio" name="style" value="square" checked> Square
                 </label>
                 <label id="label-style-dots" class="segmented-btn">
-                    <input type="radio" name="style" value="dots" onchange="toggleStyleTabs('dots')"> Rounded
+                    <input type="radio" name="style" value="dots"> Rounded
                 </label>
                 <label id="label-style-circle" class="segmented-btn">
-                    <input type="radio" name="style" value="circle" onchange="toggleStyleTabs('circle')"> Circle
+                    <input type="radio" name="style" value="circle"> Circle
                 </label>
             </div>
         </div>
         <br>
         <div class="config-grid">
             <div>
-                <label class="field-label">Foreground Color</label>
+                <label for="qr-color" class="field-label">Foreground Color</label>
                 <div class="color-picker-wrapper">
                     <input type="color" id="qr-color" value="#0f172a">
                     <span id="color-hex" class="hex-label">#0f172a</span>
@@ -408,7 +63,7 @@
             </div>
 
             <div>
-                <label class="field-label">Background Color</label>
+                <label for="bg-color" class="field-label">Background Color</label>
                 <div class="color-picker-wrapper">
                     <input type="color" id="bg-color" value="#ffffff">
                     <span id="bg-color-hex" class="hex-label">#ffffff</span>
@@ -453,215 +108,5 @@
         </div>
     </footer>
 
-    <script>
-        const genBtn = document.getElementById('gen-btn');
-        const resultArea = document.getElementById('result-area');
-        const qrcodeContainer = document.getElementById('qrcode');
-        const urlInput = document.getElementById('url-input');
-        const textMainInput = document.getElementById('text-main');
-        const textExtraInput = document.getElementById('text-extra');
-        const colorInput = document.getElementById('qr-color');
-        const colorHex = document.getElementById('color-hex');
-        const bgColorInput = document.getElementById('bg-color');
-        const bgColorHex = document.getElementById('bg-color-hex');
-        const themeBtn = document.getElementById('theme-btn');
-        const dlBtn = document.getElementById('dl-btn');
-
-        let isDark = false;
-        let debounceTimer = null;
-        let renderSequence = 0;
-        let currentObjectUrl = null;
-
-        function toggleInputs(mode) {
-            const urlGroup = document.getElementById('url-group');
-            const textGroup = document.getElementById('text-group');
-            document.getElementById('label-mode-url').classList.toggle('active', mode === 'url');
-            document.getElementById('label-mode-text').classList.toggle('active', mode === 'text');
-            
-            if (mode === 'url') {
-                urlGroup.classList.remove('hidden');
-                textGroup.classList.add('hidden');
-            } else {
-                urlGroup.classList.add('hidden');
-                textGroup.classList.remove('hidden');
-            }
-
-            updateLivePreview();
-        }
-
-        function toggleStyleTabs(styleValue) {
-            document.getElementById('label-style-square').classList.toggle('active', styleValue === 'square');
-            document.getElementById('label-style-dots').classList.toggle('active', styleValue === 'dots');
-            document.getElementById('label-style-circle').classList.toggle('active', styleValue === 'circle');
-
-            updateLivePreview();
-        }
-
-        function getActiveInputData() {
-            const mode = document.querySelector('input[name="mode"]:checked').value;
-            if (mode === 'url') {
-                return urlInput.value;
-            }
-            const p1 = textMainInput.value;
-            const p2 = textExtraInput.value;
-            return p2 ? `${p1}\n${p2}` : p1;
-        }
-
-        function buildQrOptions(finalData) {
-            const dotStyle = document.querySelector('input[name="style"]:checked').value;
-            let mappedDotType = 'square';
-            let mappedCornersType = 'square';
-
-            if (dotStyle === 'dots') {
-                mappedDotType = 'dots';
-                mappedCornersType = 'extra-rounded';
-            } else if (dotStyle === 'circle') {
-                mappedDotType = 'rounded';
-                mappedCornersType = 'dot';
-            }
-
-            return {
-                width: 400,
-                height: 400,
-                data: finalData,
-                dotsOptions: { color: colorInput.value, type: mappedDotType },
-                backgroundOptions: { color: bgColorInput.value },
-                cornersSquareOptions: { type: mappedCornersType, color: colorInput.value },
-                cornersDotOptions: { type: dotStyle === 'circle' ? 'dot' : 'square', color: colorInput.value }
-            };
-        }
-
-        function revokeCurrentObjectUrl() {
-            if (currentObjectUrl) {
-                URL.revokeObjectURL(currentObjectUrl);
-                currentObjectUrl = null;
-            }
-        }
-
-        function setDownloadState(url) {
-            if (url) {
-                dlBtn.href = url;
-                dlBtn.classList.remove('disabled');
-                dlBtn.setAttribute('aria-disabled', 'false');
-            } else {
-                dlBtn.href = '#';
-                dlBtn.classList.add('disabled');
-                dlBtn.setAttribute('aria-disabled', 'true');
-            }
-        }
-
-        function showPreviewStatus(message, isError = false) {
-            revokeCurrentObjectUrl();
-            qrcodeContainer.style.backgroundColor = '';
-            qrcodeContainer.innerHTML = '';
-            const status = document.createElement('p');
-            status.className = isError ? 'qr-status is-error' : 'qr-status';
-            status.textContent = message;
-            qrcodeContainer.appendChild(status);
-            setDownloadState(null);
-        }
-
-        async function updateLivePreview() {
-            clearTimeout(debounceTimer);
-            const finalData = getActiveInputData();
-            const currentSeq = ++renderSequence;
-
-            if (!finalData.trim()) {
-                showPreviewStatus('Enter a URL or custom text above to preview your QR code.');
-                return;
-            }
-
-            if (typeof QRCodeStyling === 'undefined') {
-                showPreviewStatus('QR generator library failed to load. Please refresh the page.', true);
-                return;
-            }
-
-            try {
-                const options = buildQrOptions(finalData);
-                const qrCodeInstance = new QRCodeStyling(options);
-                const blob = await qrCodeInstance.getRawData('png');
-
-                if (currentSeq !== renderSequence) {
-                    return;
-                }
-
-                if (!blob) {
-                    showPreviewStatus('Unable to generate QR code for the current input.', true);
-                    return;
-                }
-
-                const objectUrl = URL.createObjectURL(blob);
-                revokeCurrentObjectUrl();
-                currentObjectUrl = objectUrl;
-
-                const img = document.createElement('img');
-                img.src = objectUrl;
-                img.alt = 'Generated QR code';
-                qrcodeContainer.style.backgroundColor = bgColorInput.value;
-                qrcodeContainer.innerHTML = '';
-                qrcodeContainer.appendChild(img);
-                setDownloadState(objectUrl);
-            } catch (err) {
-                if (currentSeq !== renderSequence) {
-                    return;
-                }
-                showPreviewStatus('Unable to generate QR code. Input may be too long or invalid.', true);
-            }
-        }
-
-        function schedulePreview(delay = 100) {
-            clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => {
-                updateLivePreview();
-            }, delay);
-        }
-
-        urlInput.addEventListener('input', () => schedulePreview());
-        textMainInput.addEventListener('input', () => schedulePreview());
-        textExtraInput.addEventListener('input', () => schedulePreview());
-
-        colorInput.addEventListener('input', (e) => {
-            colorHex.textContent = e.target.value;
-            schedulePreview(50);
-        });
-        colorInput.addEventListener('change', (e) => {
-            colorHex.textContent = e.target.value;
-            updateLivePreview();
-        });
-
-        bgColorInput.addEventListener('input', (e) => {
-            bgColorHex.textContent = e.target.value;
-            schedulePreview(50);
-        });
-        bgColorInput.addEventListener('change', (e) => {
-            bgColorHex.textContent = e.target.value;
-            updateLivePreview();
-        });
-
-        dlBtn.addEventListener('click', (e) => {
-            if (dlBtn.classList.contains('disabled')) {
-                e.preventDefault();
-            }
-        });
-
-        genBtn.addEventListener('click', () => {
-            const finalData = getActiveInputData();
-            if (!finalData.trim()) {
-                showPreviewStatus('Please enter a URL or primary message to generate a QR code.', true);
-                const mode = document.querySelector('input[name="mode"]:checked').value;
-                (mode === 'url' ? urlInput : textMainInput).focus();
-                return;
-            }
-            updateLivePreview();
-        });
-
-        themeBtn.addEventListener('click', () => {
-            isDark = !isDark;
-            document.body.classList.toggle('dark-theme', isDark);
-            themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
-        });
-
-        updateLivePreview();
-    </script>
 </body>
 </html>
